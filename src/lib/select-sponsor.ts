@@ -16,7 +16,8 @@ type SponsorCandidate = {
   distanceMiles?: number | null;
 };
 
-const NEARBY_RADIUS_MILES = 10;
+export const PROPERTY_SPONSOR_PLACEMENT = "property-detail";
+export const NEARBY_RADIUS_MILES = 10;
 
 export function selectSponsor<T extends SponsorCandidate>(
   context: SponsorContext,
@@ -38,7 +39,9 @@ export function selectSponsor<T extends SponsorCandidate>(
     const distance = sponsor.distanceMiles;
     return (
       sponsor.service_zip_codes.includes(zipCode) ||
-            (typeof distance === "number" && distance >= 0 && distance <= NEARBY_RADIUS_MILES)
+      (typeof distance === "number" &&
+        distance >= 0 &&
+        distance <= NEARBY_RADIUS_MILES)
     );
   });
 

@@ -1,8 +1,7 @@
 import LiveListings from "../components/LiveListings";
-﻿import SponsorBanner from "../components/SponsorBanner";
 import SearchFilters from "../components/SearchFilters";
 import PropertyCard from "../components/PropertyCard";
-import { properties, propertyTypes, maxPriceOptions, listingError, selectSponsor } from "../data/properties";
+import { properties, propertyTypes, maxPriceOptions, listingError } from "../data/properties";
 export default async function Home({
   searchParams,
 }: {
@@ -32,7 +31,6 @@ const filteredProperties = properties.filter((property) => {
 
   return matchesType && matchesPrice;
 });
-  const featuredSponsor = selectSponsor(filteredProperties.map((property) => property.id));
   return (
     <main className="min-h-screen bg-slate-50 px-6 py-16 text-slate-900">
       <div className="mx-auto max-w-5xl">
@@ -117,9 +115,6 @@ const filteredProperties = properties.filter((property) => {
             </div>
       </section>
       <LiveListings />
-      <div className="mt-12">
-  {featuredSponsor && <SponsorBanner sponsor={featuredSponsor} />}
-</div>
 </div>
     </main>
   );

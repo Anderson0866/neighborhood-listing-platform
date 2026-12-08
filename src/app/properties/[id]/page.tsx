@@ -1,11 +1,23 @@
+import { after } from "next/server";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { properties } from "../../../data/properties";
+import { loadApprovedProperty } from "../../../lib/load-approved-property";
+import {
+  loadSponsorCandidates,
+  recordSponsorImpression,
+} from "../../../lib/load-sponsor-candidates";
+import {
+  PROPERTY_SPONSOR_PLACEMENT,
+  selectSponsor,
+} from "../../../lib/select-sponsor";
+import { approvedSponsorDestination } from "../../../lib/sponsor-destination";
+import { nearestServiceDistanceMiles } from "../../../lib/sponsor-distance";
 
-export function generateStaticParams() {
-  return properties.map((property) => ({ id: property.id }));
-}
+export const dynamic = "force-dynamic";
+
+const placement = PROPERTY_SPONSOR_PLACEMENT;
 
 export default async function PropertyDetailsPage({
   params,
@@ -13,15 +25,53 @@ export default async function PropertyDetailsPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const property = properties.find((item) => item.id === id);
+  const local = properties.find((property) => property.id === id);
+  const listing = local ? null : await loadApprovedProperty(id);
 
-  if (!property) notFound();
+  if (!local && !listing) notFound();
 
+  const zipCode =
+    listing?.zip_code ?? local?.address.match(/\b[0-9]{5}$/)?.[0] ?? null;
+  const address =
+    local?.address ??
+    [listing?.street_address, listing?.city, listing?.state, zipCode]
+      .filter(Boolean)
+      .join(", ");
+  const imagePath = local?.imagePath ?? listing?.image_path;
   const price = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 0,
-  }).format(property.price);
+  }).format(Number(local?.price ?? listing?.price));
+
+  const now = new Date();
+  const candidates = zipCode
+    ? await loadSponsorCandidates(placement, now, zipCode).catch(() => {
+        console.error("Sponsor candidate lookup failed.");
+        return [];
+      })
+    : [];
+  const sponsor = selectSponsor(
+    { zipCode, placement, now },
+    candidates.map((candidate) => ({
+      ...candidate,
+      distanceMiles: nearestServiceDistanceMiles(
+        zipCode,
+        candidate.service_zip_codes,
+      ),
+    })),
+  );
+  const hasDestination = sponsor && approvedSponsorDestination(sponsor);
+
+  if (sponsor) {
+    after(async () => {
+      try {
+        await recordSponsorImpression(sponsor.id, placement, now);
+      } catch {
+        console.error("Sponsor impression could not be recorded.");
+      }
+    });
+  }
 
   return (
     <main className="min-h-screen bg-white px-6 py-12 text-slate-900">
@@ -30,23 +80,51 @@ export default async function PropertyDetailsPage({
           Back to property listings
         </Link>
 
-        <h1 className="mt-8 text-3xl font-bold">{property.title}</h1>
-        <p className="mt-2 text-slate-600">{property.address}</p>
+        <h1 className="mt-8 text-3xl font-bold">
+          {local?.title ?? listing?.title ?? "Property listing"}
+        </h1>
+        {address && <p className="mt-2 text-slate-600">{address}</p>}
 
-        <div className="relative mt-8 aspect-[4/3] overflow-hidden rounded-xl">
-          <Image
-            src={property.imagePath}
-            alt={property.imageAltText}
-            fill
-            sizes="(min-width: 1024px) 896px, 100vw"
-            className="object-cover"
-          />
-        </div>
+        {imagePath && (
+          <div className="relative mt-8 aspect-[4/3] overflow-hidden rounded-xl">
+            <Image
+              src={imagePath}
+              alt={local?.imageAltText ?? listing?.image_alt_text ?? ""}
+              fill
+              sizes="(min-width: 1024px) 896px, 100vw"
+              className="object-cover"
+            />
+          </div>
+        )}
 
         <p className="mt-6 text-2xl font-semibold text-blue-700">{price}</p>
         <p className="mt-2">
-          {property.bedrooms} bedrooms · {property.bathrooms} bathrooms
+          {local?.bedrooms ?? listing?.bedrooms} bedrooms ·{" "}
+          {local?.bathrooms ?? listing?.bathrooms} bathrooms
         </p>
+
+        <aside className="mt-8 rounded-xl border border-blue-200 bg-blue-50 p-6">
+          {sponsor ? (
+            <>
+              <p className="text-sm font-bold text-blue-700">Sponsored</p>
+              <h2 className="mt-2 text-xl font-semibold">{sponsor.name}</h2>
+              {sponsor.message && <p className="mt-2">{sponsor.message}</p>}
+              {hasDestination && (
+                <a
+                  href={`/api/sponsors/${encodeURIComponent(sponsor.id)}/click`}
+                  className="mt-4 inline-block text-blue-700 underline"
+                >
+                  Visit {sponsor.name}
+                </a>
+              )}
+            </>
+          ) : (
+            <>
+              <h2 className="text-xl font-semibold">Neighborhood resources</h2>
+              <p className="mt-2">Explore more listings to learn about the area.</p>
+            </>
+          )}
+        </aside>
       </article>
     </main>
   );
