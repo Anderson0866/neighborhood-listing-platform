@@ -65,12 +65,24 @@ Verification: all 13 selector, distance, and destination tests passed in Node
 24 against the Lab 6 patch. The live redirect and database checks are in
 `docs/lab6-sponsor-matching.md`.
 
-Commit: add the Lab 6 commit SHA after applying and committing the patch.
+Implementation commit: 93d9b58.
 
 ### Gemini
 
-The original prompt summary above is from the working copy. Add the actual
-useful and rejected recommendations from the Gemini response, which test or
-manual check verified each accepted change, and its commit SHA. If that
-response is unavailable, run the checkpoint prompt above in Gemini with the
-selector and redirect validator, then record the actual result.
+Fresh prompt sent with `select-sponsor.ts` and `sponsor-destination.ts`:
+
+> Please review these two files and suggest three edge-case tests.
+
+Accepted: add an equal-priority case with an exact ZIP candidate and a
+nearby candidate. The nearby candidate wins because its ID sorts first.
+The test checks both candidate orders.
+
+Rejected: Gemini said an unparseable date would bypass the campaign
+filter. Comparisons against `NaN` are false, so the negated condition
+executes `return false` and excludes the sponsor. The existing malformed
+date test confirms this. We kept the existing priority policy and used
+the existing tests for expiration, sponsor approval, and invalid URLs.
+
+Verification: all 14 sponsor tests passed against the review patch in
+Node 24. The test files and review update are tracked in the
+[Lab 6 PR](https://github.com/Anderson0866/neighborhood-listing-platform/pull/7).

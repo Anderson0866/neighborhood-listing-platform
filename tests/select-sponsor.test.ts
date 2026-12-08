@@ -74,3 +74,16 @@ test("rejects future campaigns and missing or malformed dates", () => {
     assert.equal(selectSponsor(context, [candidate]), undefined);
   }
 });
+
+test("breaks an exact-versus-nearby priority tie by sponsor ID", () => {
+  const exact = { ...sponsor, id: "b-exact" };
+  const nearby = {
+    ...sponsor,
+    id: "a-nearby",
+    service_zip_codes: ["01235"],
+    distanceMiles: 4.5,
+  };
+
+  assert.equal(selectSponsor(context, [exact, nearby])?.id, nearby.id);
+  assert.equal(selectSponsor(context, [nearby, exact])?.id, nearby.id);
+});
