@@ -11,3 +11,5 @@ supabase/.branches
 coverage
 npm-debug.log*
 docs/evidence
+
+chaos/node_modules

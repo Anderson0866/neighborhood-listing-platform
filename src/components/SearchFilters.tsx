@@ -5,6 +5,8 @@ export default function SearchFilters({
   maxPriceOptions,
   selectedPropertyType,
   selectedMaxPrice,
+  selectedMinPrice,
+  minPriceOptions = [],
   action = "/",
 }: SearchFiltersProps) {
   const priceFormatter = new Intl.NumberFormat("en-US", {
@@ -18,8 +20,8 @@ export default function SearchFilters({
       action={action}
       method="get"
       role="search"
-      aria-label="Filter properties"
-      className="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 md:grid-cols-3 md:items-end"
+      aria-label="Property search filters"
+      className="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 md:grid-cols-4 md:items-end"
     >
       <div>
         <label htmlFor="property-type" className="block font-medium">
@@ -40,6 +42,14 @@ export default function SearchFilters({
         </select>
       </div>
 
+      <div>
+        <label htmlFor="min-price" className="block font-medium">Minimum price</label>
+        <select id="min-price" name="minPrice" defaultValue={selectedMinPrice?.toString() ?? ""}
+          className="mt-2 w-full rounded-md border border-slate-400 bg-white p-2 focus-visible:outline-2 focus-visible:outline-offset-2">
+          <option value="">No minimum</option>
+          {minPriceOptions.map((price) => <option key={price} value={price}>{priceFormatter.format(price)}</option>)}
+        </select>
+      </div>
       <div>
         <label htmlFor="max-price" className="block font-medium">
           Maximum price

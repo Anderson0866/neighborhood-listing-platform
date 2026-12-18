@@ -8,9 +8,10 @@ export type Property = Pick<
   "title" | "price" | "bedrooms" | "bathrooms"
 > & {
   id: PropertyRecord["property_id"];
+  squareFeet: number;
   propertyType: PropertyRecord["property_type"];
   address: string;
-  imagePath: PropertyRecord["image_path"];
+  imagePath: string;
   imageAltText: PropertyRecord["image_alt_text"];
   destinationLink: string;
 };
@@ -33,5 +34,7 @@ export interface SearchFiltersProps {
   maxPriceOptions: number[];
   selectedPropertyType?: string;
   selectedMaxPrice?: number;
+  selectedMinPrice?: number;
+  minPriceOptions?: number[];
   action?: string;
 }
