@@ -1,0 +1,13 @@
+.git
+.next
+node_modules
+.env*
+**/.env*
+.vercel
+**/*.pem
+**/*.key
+supabase/.temp
+supabase/.branches
+coverage
+npm-debug.log*
+docs/evidence

@@ -51,4 +51,8 @@ flowchart TD
     E --> F["PropertyCard for each matching property"]
     A --> G["SponsorBanner"]
 ```
- 
+
+## Security and production hardening
+
+See [the security audit notes](docs/security-hardening-audit.md) for the adapted
+Next.js/Supabase controls, Docker Compose configuration, and verification scope.
