@@ -1,4 +1,5 @@
-import Image from "next/image";
+import ResilientImage from "./ResilientImage";
+import FavoriteToggle from "./FavoriteToggle";
 import type { PropertyCardProps } from "../types";
 
 export default function PropertyCard({ property }: PropertyCardProps) {
@@ -10,14 +11,8 @@ export default function PropertyCard({ property }: PropertyCardProps) {
 
   return (
     <article className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className="relative aspect-[4/3]">
-        <Image
-          src={property.imagePath}
-          alt={property.imageAltText}
-          fill
-          sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-          className="object-cover"
-        />
+      <div className="relative aspect-video">
+        <ResilientImage src={property.imagePath} alt={property.imageAltText} />
       </div>
 
       <div className="p-5">
@@ -27,9 +22,10 @@ export default function PropertyCard({ property }: PropertyCardProps) {
         <p className="mt-2 text-slate-600">{property.address}</p>
         <p className="mt-3 font-semibold text-blue-700">{formattedPrice}</p>
 
-        <ul className="mt-3 flex gap-4 text-sm text-slate-700">
+        <ul className="mt-3 flex flex-wrap gap-4 text-sm text-slate-700">
           <li>{property.bedrooms} bedrooms</li>
           <li>{property.bathrooms} bathrooms</li>
+          <li>{property.squareFeet.toLocaleString("en-US")} sq ft</li>
         </ul>
 
         <a
@@ -38,6 +34,7 @@ export default function PropertyCard({ property }: PropertyCardProps) {
         >
           View details for {property.title}
         </a>
+        <FavoriteToggle id={property.id} title={property.title} />
       </div>
     </article>
   );

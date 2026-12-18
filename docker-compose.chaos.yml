@@ -1,0 +1,34 @@
+# Local classroom overlay ONLY; the normal production stack is unchanged.
+services:
+  api:
+    environment:
+      LISTINGS_READ_GATEWAY_URL: http://db-gateway:8080
+      CHAOS_DRILL_ENABLED: "1"
+  db-gateway:
+    image: node:24-alpine
+    user: node
+    command: ["node", "/chaos/db-gateway.mjs"]
+    environment:
+      UPSTREAM_SUPABASE_URL: ${SUPABASE_URL:?Set your existing Supabase URL privately}
+    volumes:
+      - ./chaos/db-gateway.mjs:/chaos/db-gateway.mjs:ro
+    networks: [private, edge]
+  reso-mock:
+    image: node:24-alpine
+    user: node
+    command: ["node", "/chaos/reso-mock.mjs"]
+    volumes:
+      - ./chaos/reso-mock.mjs:/chaos/reso-mock.mjs:ro
+    networks: [private]
+  sync-worker:
+    build:
+      context: ./chaos
+    environment:
+      REDIS_HOST: redis
+      RESO_API_BASE_URL: ${RESO_API_BASE_URL:-http://reso-mock:8080/failure}
+    depends_on:
+      redis:
+        condition: service_healthy
+      reso-mock:
+        condition: service_started
+    networks: [private]

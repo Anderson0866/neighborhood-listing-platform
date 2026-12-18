@@ -10,7 +10,8 @@ async function getListings(request: Request) {
   const parsed = parseListingFilters(new URL(request.url).searchParams);
   if (!parsed.ok) return jsonError(parsed.error, 400);
   const { minPrice, maxPrice, propertyType } = parsed.filters;
-  const url = process.env.SUPABASE_URL;
+  // Optional local read-only gateway for the outage drill; writes and detail routes still use Supabase.
+  const url = process.env.LISTINGS_READ_GATEWAY_URL ?? process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !key) {
@@ -40,7 +41,7 @@ async function getListings(request: Request) {
   if (maxPrice !== undefined) query = query.lte("price", maxPrice);
   if (propertyType !== undefined) query = query.eq("property_type", propertyType);
   // Supabase builds a structured query; no user input is interpolated into SQL.
-  const { data, error } = await query;
+  const { data, error } = await query.abortSignal(AbortSignal.timeout(5000));
 
   if (error) {
     console.error("Listings query failed.");

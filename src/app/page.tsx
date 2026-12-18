@@ -8,6 +8,10 @@ export default async function Home({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const params = await searchParams;
+  const minPriceOptions = [250000, 400000, 500000, 650000];
+  const requestedMinPrice = typeof params.minPrice === "string" ? Number(params.minPrice) : NaN;
+  const selectedMinPrice = minPriceOptions.includes(requestedMinPrice) ? requestedMinPrice : undefined;
+  const drillBrokenImage = process.env.CHAOS_DRILL_ENABLED === "1" && params.brokenImage === "1";
 
   const selectedPropertyType =
     typeof params.propertyType === "string" &&
@@ -29,10 +33,10 @@ const filteredProperties = properties.filter((property) => {
     selectedMaxPrice === undefined ||
     property.price <= selectedMaxPrice;
 
-  return matchesType && matchesPrice;
+  return matchesType && matchesPrice && (selectedMinPrice === undefined || property.price >= selectedMinPrice);
 });
   return (
-    <main className="min-h-screen bg-slate-50 px-6 py-16 text-slate-900">
+    <main id="main-content" className="min-h-screen bg-slate-50 px-6 py-16 text-slate-900">
       <div className="mx-auto max-w-5xl">
         <header className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-semibold uppercase tracking-widest text-blue-700">
@@ -100,6 +104,8 @@ const filteredProperties = properties.filter((property) => {
     maxPriceOptions={maxPriceOptions}
     selectedPropertyType={selectedPropertyType}
     selectedMaxPrice={selectedMaxPrice}
+    selectedMinPrice={selectedMinPrice}
+    minPriceOptions={minPriceOptions}
   />
 </div>             
 
@@ -109,12 +115,12 @@ const filteredProperties = properties.filter((property) => {
                 {listingError ?? "No properties match your search. Try different filters."}
               </p>
              )}
-             {filteredProperties.map((property) => (
-              <PropertyCard key={property.id} property={property} />
+             {filteredProperties.map((property, index) => (
+              <PropertyCard key={property.id} property={drillBrokenImage && index === 0 ? { ...property, imagePath: "/properties/chaos-missing.jpg" } : property} />
              ))}
             </div>
       </section>
-      <LiveListings />
+      <LiveListings key={JSON.stringify([selectedPropertyType, selectedMinPrice, selectedMaxPrice])} propertyType={selectedPropertyType} minPrice={selectedMinPrice} maxPrice={selectedMaxPrice} />
 </div>
     </main>
   );

@@ -19,7 +19,7 @@ export async function loadApprovedProperty(id: string) {
 
   const { data, error } = await supabase
     .from("properties")
-    .select("id, title, street_address, city, state, zip_code, price, bedrooms, bathrooms, image_path, image_alt_text")
+    .select("id, title, street_address, city, state, zip_code, price, bedrooms, bathrooms, square_feet, image_path, image_alt_text")
     .eq("id", id)
     .eq("status", "approved")
     .maybeSingle();

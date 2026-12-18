@@ -1,5 +1,6 @@
 import { after } from "next/server";
-import Image from "next/image";
+import ResilientImage from "../../../components/ResilientImage";
+import FavoriteToggle from "../../../components/FavoriteToggle";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { properties } from "../../../data/properties";
@@ -86,14 +87,8 @@ export default async function PropertyDetailsPage({
         {address && <p className="mt-2 text-slate-600">{address}</p>}
 
         {imagePath && (
-          <div className="relative mt-8 aspect-[4/3] overflow-hidden rounded-xl">
-            <Image
-              src={imagePath}
-              alt={local?.imageAltText ?? listing?.image_alt_text ?? ""}
-              fill
-              sizes="(min-width: 1024px) 896px, 100vw"
-              className="object-cover"
-            />
+          <div className="relative mt-8 aspect-video overflow-hidden rounded-xl">
+            <ResilientImage src={imagePath} alt={local?.imageAltText ?? listing?.image_alt_text ?? "Property photo"} />
           </div>
         )}
 
@@ -101,9 +96,12 @@ export default async function PropertyDetailsPage({
         <p className="mt-2">
           {local?.bedrooms ?? listing?.bedrooms} bedrooms ·{" "}
           {local?.bathrooms ?? listing?.bathrooms} bathrooms
+          {(local?.squareFeet ?? listing?.square_feet) != null && ` · ${(local?.squareFeet ?? listing?.square_feet)?.toLocaleString("en-US")} sq ft`}
         </p>
 
-        <aside className="mt-8 rounded-xl border border-blue-200 bg-blue-50 p-6">
+        <FavoriteToggle id={id} title={local?.title ?? listing?.title ?? "Property listing"} />
+
+        <aside aria-label={sponsor ? "Sponsored content" : "Neighborhood resources"} className="mt-8 rounded-xl border border-blue-200 bg-blue-50 p-6">
           {sponsor ? (
             <>
               <p className="text-sm font-bold text-blue-700">Sponsored</p>
@@ -112,9 +110,10 @@ export default async function PropertyDetailsPage({
               {hasDestination && (
                 <a
                   href={`/api/sponsors/${encodeURIComponent(sponsor.id)}/click`}
+                  target="_blank" rel="noopener noreferrer"
                   className="mt-4 inline-block text-blue-700 underline"
                 >
-                  Visit {sponsor.name}
+                  Visit {sponsor.name} (opens in a new tab)
                 </a>
               )}
             </>
