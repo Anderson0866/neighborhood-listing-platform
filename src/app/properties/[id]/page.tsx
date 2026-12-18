@@ -1,4 +1,3 @@
-import { after } from "next/server";
 import ResilientImage from "../../../components/ResilientImage";
 import FavoriteToggle from "../../../components/FavoriteToggle";
 import Link from "next/link";
@@ -64,15 +63,20 @@ export default async function PropertyDetailsPage({
   );
   const hasDestination = sponsor && approvedSponsorDestination(sponsor);
 
+  let impressionId: string | undefined;
   if (sponsor) {
-    after(async () => {
-      try {
-        await recordSponsorImpression(sponsor.id, placement, now);
-      } catch {
-        console.error("Sponsor impression could not be recorded.");
-      }
-    });
+    try {
+      // Save before exposing the click link so an immediate click cannot race
+      // a deferred insert. A telemetry outage must never break the listing page.
+      impressionId = await recordSponsorImpression(
+        sponsor.id, placement, new Date(), zipCode, Boolean(hasDestination && zipCode),
+      );
+    } catch {
+      console.error("Sponsor impression could not be recorded.");
+    }
   }
+  const impressionQuery = impressionId && zipCode
+    ? `?impression=${encodeURIComponent(impressionId)}` : "";
 
   return (
     <main className="min-h-screen bg-white px-6 py-12 text-slate-900">
@@ -109,7 +113,7 @@ export default async function PropertyDetailsPage({
               {sponsor.message && <p className="mt-2">{sponsor.message}</p>}
               {hasDestination && (
                 <a
-                  href={`/api/sponsors/${encodeURIComponent(sponsor.id)}/click`}
+                  href={`/api/sponsors/${encodeURIComponent(sponsor.id)}/click${impressionQuery}`}
                   target="_blank" rel="noopener noreferrer"
                   className="mt-4 inline-block text-blue-700 underline"
                 >
