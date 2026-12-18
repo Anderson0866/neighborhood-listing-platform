@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { eligibleServiceZipCodes } from "./sponsor-distance";
 
@@ -61,13 +62,28 @@ export async function recordSponsorImpression(
   sponsorId: string,
   placement: string,
   now: Date,
+  zipCode: string | null,
+  isClickable: boolean,
 ) {
+  const id = randomUUID();
   const { error } = await sponsorDb().from("sponsor_impressions").insert({
+    id,
     sponsor_id: sponsorId,
     placement,
     occurred_at: now.toISOString(),
     page_context: placement,
-  });
+    property_zip_code: zipCode,
+    is_clickable: isClickable,
+  }).abortSignal(AbortSignal.timeout(2500));
 
+  if (error) throw error;
+  return id;
+}
+
+export async function recordSponsorClick(impressionId: string, sponsorId: string) {
+  const { error } = await sponsorDb().rpc("record_sponsor_click", {
+    p_impression_id: impressionId,
+    p_sponsor_id: sponsorId,
+  }).abortSignal(AbortSignal.timeout(2500));
   if (error) throw error;
 }
