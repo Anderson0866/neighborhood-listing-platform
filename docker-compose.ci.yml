@@ -1,0 +1,15 @@
+# Local/CI test stack only; inherits production Next.js, Redis and NGINX.
+services:
+  fixture:
+    image: node:24-alpine
+    user: node
+    working_dir: /fixture
+    command: ["node", "ci/supabase-fixture.mjs"]
+    volumes:
+      - ./ci:/fixture/ci:ro
+      - ./data:/fixture/data:ro
+    networks: [edge]
+  api:
+    depends_on:
+      fixture:
+        condition: service_started

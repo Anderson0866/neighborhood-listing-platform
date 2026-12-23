@@ -56,3 +56,7 @@ flowchart TD
 
 See [the security audit notes](docs/security-hardening-audit.md) for the adapted
 Next.js/Supabase controls, Docker Compose configuration, and verification scope.
+
+## Go-to-market quality gate
+
+See [CI verification](docs/go-to-market-ci.md) and the [operations runbook](RUNBOOK.md).

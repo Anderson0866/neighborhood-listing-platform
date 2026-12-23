@@ -53,3 +53,11 @@ The existing Next.js and Supabase architecture was retained. Database connectivi
 
 Public production deployment was not tested.
 
+## Go-To-Market Verification
+
+- All 43 unit tests passed.
+- ESLint and the production build passed.
+- Both automated accessibility tests passed.
+- The backend and frontend containers run as non-root users (`node` and `nginx`).
+- A PostgreSQL backup was successfully created and restored using simulated listing data.
+- Public deployment and GitHub CI verification are pending.

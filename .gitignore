@@ -43,3 +43,8 @@ next-env.d.ts
 
 # Local chaos worker dependencies
 /chaos/node_modules/
+
+# Test artifacts and private backup files
+*.dump
+/playwright-report/
+/test-results/

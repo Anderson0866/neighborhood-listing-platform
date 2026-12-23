@@ -41,7 +41,7 @@ services:
     container_name: real_estate_client_prod
     restart: unless-stopped
     depends_on: [api]
-    ports: ["127.0.0.1:80:8080"]
+    ports: ["${CLIENT_BIND_HOST:-127.0.0.1}:80:8080"]
     networks: [edge]
 
 volumes:
