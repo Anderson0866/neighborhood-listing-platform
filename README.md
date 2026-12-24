@@ -40,3 +40,23 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 Live site: https://neighborhood-listing-platform-iota.vercel.app/ 
 
 
+## Lab 2 component hierarchy
+
+```mermaid
+flowchart TD
+    A["Home page: src/app/page.tsx"] --> B["Existing introduction and features"]
+    A --> C["Property listings section"]
+    C --> D["SearchFilters"]
+    C --> E["Listing grid"]
+    E --> F["PropertyCard for each matching property"]
+    A --> G["SponsorBanner"]
+```
+
+## Security and production hardening
+
+See [the security audit notes](docs/security-hardening-audit.md) for the adapted
+Next.js/Supabase controls, Docker Compose configuration, and verification scope.
+
+## Go-to-market quality gate
+
+See [CI verification](docs/go-to-market-ci.md) and the [operations runbook](RUNBOOK.md).

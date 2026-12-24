@@ -1,0 +1,9 @@
+{
+  "name": "neighborhood-chaos-drill",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "bullmq": "^5"
+  }
+}

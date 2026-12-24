@@ -1,0 +1,50 @@
+name: Production Build & Accessibility CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm test
+      - name: Build and boot production containers with synthetic data
+        run: docker compose --env-file ci/fixture.env -f docker-compose.prod.yml -f docker-compose.ci.yml up --build -d
+      - name: Wait for API and database fixture
+        run: |
+          for i in {1..30}; do
+            if curl -fsS http://localhost:5000/health | grep -q healthy && curl -fsS http://localhost/api/properties | grep -q '"listings":\['; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:a11y
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: accessibility-report
+          path: playwright-report/
+          if-no-files-found: ignore
+      - name: Container logs on failure
+        if: failure()
+        run: docker compose --env-file ci/fixture.env -f docker-compose.prod.yml -f docker-compose.ci.yml logs --tail=100
+      - name: Tear down CI stack
+        if: always()
+        run: docker compose --env-file ci/fixture.env -f docker-compose.prod.yml -f docker-compose.ci.yml down -v

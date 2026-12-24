@@ -1,6 +1,42 @@
-export default function Home() {
+import LiveListings from "../components/LiveListings";
+import SearchFilters from "../components/SearchFilters";
+import PropertyCard from "../components/PropertyCard";
+import { properties, propertyTypes, maxPriceOptions, listingError } from "../data/properties";
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const params = await searchParams;
+  const minPriceOptions = [250000, 400000, 500000, 650000];
+  const requestedMinPrice = typeof params.minPrice === "string" ? Number(params.minPrice) : NaN;
+  const selectedMinPrice = minPriceOptions.includes(requestedMinPrice) ? requestedMinPrice : undefined;
+  const drillBrokenImage = process.env.CHAOS_DRILL_ENABLED === "1" && params.brokenImage === "1";
+
+  const selectedPropertyType =
+    typeof params.propertyType === "string" &&
+    propertyTypes.includes(params.propertyType)
+      ? params.propertyType
+      : undefined;
+const requestedMaxPrice =
+  typeof params.maxPrice === "string" ? Number(params.maxPrice) : NaN;
+  const selectedMaxPrice = maxPriceOptions.includes(requestedMaxPrice)
+  ? requestedMaxPrice
+  : undefined;
+
+const filteredProperties = properties.filter((property) => {
+  const matchesType =
+    selectedPropertyType === undefined ||
+    property.propertyType === selectedPropertyType;
+
+  const matchesPrice =
+    selectedMaxPrice === undefined ||
+    property.price <= selectedMaxPrice;
+
+  return matchesType && matchesPrice && (selectedMinPrice === undefined || property.price >= selectedMinPrice);
+});
   return (
-    <main className="min-h-screen bg-slate-50 px-6 py-16 text-slate-900">
+    <main id="main-content" className="min-h-screen bg-slate-50 px-6 py-16 text-slate-900">
       <div className="mx-auto max-w-5xl">
         <header className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-semibold uppercase tracking-widest text-blue-700">
@@ -55,7 +91,37 @@ export default function Home() {
             </article>
           </div>
         </section>
-      </div>
+        <section className="mt-14" aria-labelledby="sample-listings-heading">
+          <h2
+            id="sample-listings-heading"
+            className="text-center text-2xl font-semibold"
+          >
+            Explore properties
+          </h2>
+          <div className="mt-8">
+  <SearchFilters
+    propertyTypes={propertyTypes}
+    maxPriceOptions={maxPriceOptions}
+    selectedPropertyType={selectedPropertyType}
+    selectedMaxPrice={selectedMaxPrice}
+    selectedMinPrice={selectedMinPrice}
+    minPriceOptions={minPriceOptions}
+  />
+</div>             
+
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {filteredProperties.length === 0 && (
+              <p role="status" aria-live="polite" className="col-span-full text-center text-slate-600">
+                {listingError ?? "No properties match your search. Try different filters."}
+              </p>
+             )}
+             {filteredProperties.map((property, index) => (
+              <PropertyCard key={property.id} property={drillBrokenImage && index === 0 ? { ...property, imagePath: "/properties/chaos-missing.jpg" } : property} />
+             ))}
+            </div>
+      </section>
+      <LiveListings key={JSON.stringify([selectedPropertyType, selectedMinPrice, selectedMaxPrice])} propertyType={selectedPropertyType} minPrice={selectedMinPrice} maxPrice={selectedMaxPrice} />
+</div>
     </main>
   );
 }
