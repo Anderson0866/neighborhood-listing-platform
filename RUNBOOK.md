@@ -2,7 +2,10 @@
 
 ## 1. Service endpoints and design
 
-Live staging URL: **Pending deployment**. Update this entry with the actual public IP or HTTPS URL after verification.
+Live staging URL: **http://77.113.108.27/**. 
+Hosting provider: AWS EC2 (Ubuntu 24.04 LTS).
+
+Deployed application commit: `784fa20`.
 
 - Frontend: `http://<SERVER_IP>/` (NGINX port 80 -> 8080).
 - Public read-only listing API: `http://<SERVER_IP>/api/properties` through NGINX.
@@ -15,6 +18,7 @@ Use synthetic class data only. A public HTTP staging address is for viewing the 
 
 ## 2. Deploy and update
 
+On the AWS server, Docker commands are executed with sudo.
 Use an Ubuntu 24.04 VM, preferably eligible free cloud credits. Install Docker Engine and the Compose plugin using the official Ubuntu instructions (https://docs.docker.com/engine/install/ubuntu/). Allow SSH only from your IP and HTTP port 80 for the demonstration. Confirm cloud costs and keep the server available through grading.
 
 ```bash
@@ -52,6 +56,20 @@ docker compose --env-file .env.production.local -f docker-compose.prod.yml up --
 curl -fsS http://localhost/health
 curl -fsS http://localhost/api/properties
 ```
+### Live accessibility verification
+
+Run the following commands from the local Windows PowerShell
+terminal to test the public AWS deployment:
+
+```powershell
+$env:A11Y_BASE_URL = "http://77.113.108.27"
+$env:A11Y_SPONSORED_PROPERTY = "/properties/8a9de889-6dc2-47de-908a-c00d79c0d1b0"
+npm.cmd run test:a11y
+Remove-Item Env:A11Y_BASE_URL
+Remove-Item Env:A11Y_SPONSORED_PROPERTY
+```
+
+Expected result: both accessibility tests pass.
 
 ## 3. Manual data refresh / MLS drill
 
@@ -122,13 +140,17 @@ Check the UI and service users again. Do not automatically reverse database migr
 
 | Check | Evidence / status |
 | --- | --- |
-| GitHub Actions build-and-audit | Pending live PR check |
-| Non-root service | Previous local hardening verified; verify again on staging |
-| Chaos drills | EVIDENCE.md (previous manual drill) |
-| Accessibility | Playwright/axe tests in client/tests; record actual run |
-| Live staging URL | Pending deployment |
-| Backup/restore rehearsal | Pending execution |
-| Rollback | Procedure documented; record actual drill |
-| Branch protection | Pending GitHub settings |
+| GitHub Actions build-and-audit | Passed on initial PR; recheck after final updates |
+| Non-root service | PASS - node and nginx verified on AWS |
+| Chaos drills | PASS - documented in EVIDENCE.md |
+| Automated accessibility | PASS - both live Playwright tests passed |
+| Manual screen reader testing | PASS - Windows Narrator |
+| Responsive design | PASS - mobile, tablet and desktop |
+| Browser console | PASS - no errors observed on homepage |
+| Live staging URL | http://77.113.108.27/ |
+| Backup/restore rehearsal | PASS - isolated synthetic PostgreSQL data |
+| Hosted database recovery | Not tested |
+| Rollback | Procedure documented; not executed |
+| Branch protection | Configured; final verification pending |
 
 CI fixture is simulated; it does not verify hosted RLS, SQL backup, or live data. Keep the synthetic fixture off the public staging VM. When grading is complete, terminate unused cloud resources and check billing.
